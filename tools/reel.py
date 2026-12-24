@@ -9,13 +9,13 @@ W, H = 1080, 1920
 bg = (5, 15, 27) if lang == "fr" else (7, 13, 26)
 logo = Image.open(f"{A}/logo-{lang}.png").convert("RGB")
 if lang == "fr": logo = logo.resize((430, int(logo.height * 430 / logo.width)), Image.LANCZOS)
-TX = {"nl": dict(t1="Witte\noudejaarsdag?", s1="De sneeuwkansen voor\n31 december stijgen", d1="Tendens van 24 december",
-                 t2="Kans op sneeuw\nper gebied", c2="Oudejaarsdag: grote kans\nin Hoge Venen, Ardennen,\nEifel en Sauerland.\nLaagland: zeer kleine kans.",
-                 t3="Alle drie de\nmodelfamilies", c3="Hoge Venen, 31 december:\nberekeningen met sneeuw per familie.\nGFS steeg van redelijke naar grote kans.",
+TX = {"nl": dict(t1="Witte\nNieuwjaarsdag?", s1="De sneeuwkans voor\n1 januari stijgt", d1="Tendens van 24 december",
+                 t2="Kans op sneeuw\nper gebied", c2="31 december én 1 januari:\ngrote kans in Hoge Venen,\nArdennen, Eifel en Sauerland.\nLaagland: zeer kleine kans.",
+                 t3="Drie\nmodelfamilies", c3="Hoge Venen, 1 januari:\nberekeningen met sneeuw per familie.\nGFS steeg van redelijke naar grote kans.",
                  t4="Nog een week:\neen tendens,\ngeen verwachting.", c4="Volg de kansen live", url="sneeuw.info/expert"),
-      "fr": dict(t1="Un réveillon\nblanc ?", s1="Les chances de neige\npour le 31 décembre montent", d1="Tendance du 24 décembre",
-                 t2="Neige\npar région", c2="Saint-Sylvestre : forte probabilité\nsur les Hautes Fagnes, l'Ardenne,\nl'Eifel et le Sauerland.\nEn plaine : très faible risque.",
-                 t3="Les trois familles\nde modèles", c3="Hautes Fagnes, 31 décembre :\ncalculs avec neige par famille.\nGFS passe d'un risque réel\nà une forte probabilité.",
+      "fr": dict(t1="Un Nouvel An\nblanc ?", s1="Les chances de neige\npour le 1er janvier montent", d1="Tendance du 24 décembre",
+                 t2="Neige\npar région", c2="31 décembre et 1er janvier :\nforte probabilité sur les Hautes Fagnes,\nl'Ardenne, l'Eifel et le Sauerland.\nEn plaine : très faible risque.",
+                 t3="Les trois familles\nde modèles", c3="Hautes Fagnes, 1er janvier :\ncalculs avec neige par famille.\nGFS passe d'un risque réel\nà une forte probabilité.",
                  t4="Encore une semaine :\nune tendance,\npas une prévision.", c4="Suivez les chances en direct", url="infoneige.be/expert")}[lang]
 def base():
     im = Image.new("RGB", (W, H), bg); lw = 380; l = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
@@ -34,16 +34,17 @@ im, dr = base(); y = ctext(dr, 640, TX["t1"], F(600, 120), WH, 20); y = ctext(dr
 lab = m.crop((0, 0, 320, 665)); cols = m.crop((1170, 0, 1745, 665))
 mm = Image.new("RGB", (lab.width + cols.width, 665), m.getpixel((5, 300))); mm.paste(lab, (0, 0)); mm.paste(cols, (lab.width, 0))
 sc = (W - 40) / mm.width; mm = mm.resize((W - 40, int(mm.height * sc)), Image.LANCZOS)
-leg = m.crop((30, 695, 900, 750)); leg = leg.resize((W - 80, int(leg.height * (W - 80) / leg.width)), Image.LANCZOS)
+leg = m.crop((30, 695, 960 if lang == "fr" else 900, 750)); leg = leg.resize((W - 80, int(leg.height * (W - 80) / leg.width)), Image.LANCZOS)
 im, dr = base(); y = ctext(dr, 330, TX["t2"], F(600, 84), WH, 10); im.paste(mm, (20, y + 30)); y += 30 + mm.height + 20
 im.paste(leg, (40, y)); y += leg.height + 50; ctext(dr, y, TX["c2"], F(500, 46), WH, 12); im.save("/tmp/reel2.png")
 # scène 3: eigen balken per familie + verloop uit /expert
-FAM = [("ECMWF ENS", (102, 222, 242), 41, 50, False), ("ECMWF AIFS ENS", (232, 170, 225), 42, 51, False), ("GEFS (GFS)", (242, 178, 52), 24, 31, True)]
-KW = {"nl": "grote kans", "fr": "forte probabilité"}[lang]
+# Hoge Venen (Botrange), 1 januari, berekeningen 24 dec 00 UTC (uit /expert)
+KWS = {"nl": {"g": "grote kans", "r": "redelijke kans"}, "fr": {"g": "forte probabilité", "r": "risque réel"}}[lang]
+FAM = [("ECMWF ENS", (102, 222, 242), 30, 51, False, "r"), ("ECMWF AIFS ENS", (232, 170, 225), 39, 51, False, "g"), ("GEFS (GFS)", (242, 178, 52), 22, 31, True, "g")]
 im, dr = base(); y = ctext(dr, 330, TX["t3"], F(600, 84), WH, 10) + 50
-for name, col, k, n, up in FAM:
+for name, col, k, n, up, kw in FAM:
     dr.text((60, y), name, font=F(600, 46), fill=col)
-    r = f"{KW} · {k}/{n}" + ("  ↑" if up else ""); dr.text((W - 60 - dr.textlength(r, font=F(500, 40)), y + 6), r, font=F(500, 40), fill=WH)
+    r = f"{KWS[kw]} · {k}/{n}" + ("  ↑" if up else ""); dr.text((W - 60 - dr.textlength(r, font=F(500, 40)), y + 6), r, font=F(500, 40), fill=WH)
     y += 70; dr.rounded_rectangle((60, y, W - 60, y + 34), 17, fill=(30, 40, 54)); dr.rounded_rectangle((60, y, 60 + int((W - 120) * k / n), y + 34), 17, fill=col); y += 90
 ver = det.crop((0, int(det.height * 0.68), det.width, det.height)); sc = (W - 40) / ver.width; ver = ver.resize((W - 40, int(ver.height * sc)), Image.LANCZOS)
 im.paste(ver, (20, y)); y += ver.height + 50
