@@ -1,9 +1,11 @@
 # Gebruik: python3 trendcards.py nl|fr <uitmap>
+# Optioneel derde argument "rij,kolom" (0-telling, rij 0 = Hoge Venen, kolom 0 = eerste dag) selecteert de detailcel.
 # Maakt matrix.png, detail.png en bron.png van de sectie "Tendens dag 8-15" op /expert (device scale 2).
 import sys, json
 from playwright.sync_api import sync_playwright
 from PIL import Image
 lang, outdir = sys.argv[1], sys.argv[2]
+cell = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 else None
 T = {"nl": ("Verwachting","geen pijl","Plaats met het hoogste aandeel","Aandeel berekeningen met sneeuw"),
      "fr": ("Prévision","pas de flèche","Lieu avec la part","Part des calculs avec neige")}[lang]
 JS = """(t)=>{
@@ -22,6 +24,10 @@ with sync_playwright() as p:
     if lang=="fr":
         pg.evaluate('()=>{history.pushState({},"","/fr/expert"); dispatchEvent(new PopStateEvent("popstate"))}'); pg.wait_for_timeout(8000)
     sec=pg.locator("#expert-trend"); sec.scroll_into_view_if_needed(); pg.wait_for_timeout(4000)
+    if cell:
+        cells=sec.locator("button[aria-pressed]"); n=cells.count(); cols=n//6
+        cells.nth(cell[0]*cols+cell[1]).click(); pg.wait_for_timeout(1500)
+        print("detail:", cells.nth(cell[0]*cols+cell[1]).get_attribute("aria-label"))
     pg.add_style_tag(content="header,.sticky,[class*=sticky]{position:static!important} [aria-label*=eedback],button:has-text('Feedback'){display:none!important}")
     pg.wait_for_timeout(800)
     box=pg.evaluate(JS, list(T)); print(json.dumps(box))
