@@ -1,7 +1,8 @@
 # Gebruik: python3 depthmap.py nl|fr <model> <t UTC, bv. 2027-01-02T09> <view, bv. depth> <uit.png> [plaatsen]
 # PNG-export van /weerkaarten, regio Ardennen-Eifel, met waarden op de kaart (en optioneel plaatsnamen).
+# Andere regio: REGION=<begin van de knoptekst>, bv. REGION=Zuid-Nederland of REGION=Benelux.
 # FR via pushState op sneeuw.info (geen netwerkverzoek naar infoneige.be).
-import sys, re
+import sys, re, os
 from playwright.sync_api import sync_playwright
 lang, model, t, view, out = sys.argv[1:6]
 places = len(sys.argv) > 6
@@ -17,7 +18,7 @@ with sync_playwright() as p:
         pg.evaluate('(q)=>{history.pushState({},"","/fr/cartes-meteo"+q); dispatchEvent(new PopStateEvent("popstate"))}', q)
         pg.wait_for_timeout(9000)
     print("titel:", pg.evaluate("()=>document.querySelector('h1')?.innerText"))
-    pg.get_by_role("button", name=re.compile("^" + L[0])).first.click(); pg.wait_for_timeout(6000)
+    pg.get_by_role("button", name=re.compile("^" + os.environ.get("REGION", L[0]))).first.click(); pg.wait_for_timeout(6000)
     pg.get_by_role("button", name=re.compile(L[1])).first.click(); pg.wait_for_timeout(3000)
     if places:
         pg.get_by_role("button", name=re.compile(L[2])).first.click(); pg.wait_for_timeout(3000)
