@@ -9,13 +9,13 @@ W, H = 1080, 1920
 bg = (5, 15, 27) if lang == "fr" else (7, 13, 26)
 logo = Image.open(f"{A}/logo-{lang}.png").convert("RGB")
 if lang == "fr": logo = logo.resize((430, int(logo.height * 430 / logo.width)), Image.LANCZOS)
-TX = {"nl": dict(t1="Sneeuw tot\nin het\nlaagland?", s1="Eerste kleine kans op vlokken\nrond 3 tot 5 januari", d1="Tendens van 27 december",
-                 t2="Kans op sneeuw\nper gebied", c2="31 dec tot 2 jan: grote kans\nop alle toppen. 3 tot 5 januari:\nkleine kans in het laagland,\nop de toppen redelijke kans.",
-                 t3="Drie\nmodelfamilies", c3="Laagland België (Ukkel), 3 januari:\nberekeningen met sneeuw per familie.\nTwee van de drie: kleine kans.",
+TX = {"nl": dict(t1="Sneeuw na\nnieuwjaar?", s1="Sauerland: grote kans\nook op 6 januari", d1="Tendens van 28 december",
+                 t2="Tendens\n5 tot 11 januari", c2="Sauerland 6 januari: grote kans.\nHoge Venen en Eifel: redelijke\nkans tot 7 januari, daarna\nkleine kans. Laagland: hoogstens\nkleine kans.",
+                 t3="Drie\nmodelfamilies", c3="Sauerland (Kahler Asten), 6 januari:\nberekeningen met sneeuw per familie.\nTwee van de drie: grote kans.",
                  t4="Nog ruim een week:\neen tendens,\ngeen verwachting.", c4="Volg de kansen live", url="sneeuw.info/expert"),
-      "fr": dict(t1="De la neige\njusqu'en\nplaine ?", s1="Premier faible risque de flocons\ndu 3 au 5 janvier", d1="Tendance du 27 décembre",
-                 t2="Neige\npar région", c2="Du 31 déc. au 2 janv. : forte\nprobabilité sur tous les sommets.\nDu 3 au 5 janvier : faible risque\nen plaine, risque réel sur les sommets.",
-                 t3="Les trois familles\nde modèles", c3="Basse Belgique (Uccle), 3 janvier :\ncalculs avec neige par famille.\nDeux sur trois : faible risque.",
+      "fr": dict(t1="De la neige\naprès le\nNouvel An ?", s1="Sauerland : forte probabilité\naussi le 6 janvier", d1="Tendance du 28 décembre",
+                 t2="Tendance\ndu 5 au 11 janvier", c2="Sauerland, 6 janvier :\nforte probabilité. Hautes Fagnes,\nEifel : risque réel jusqu'au 7,\npuis faible risque. Plaine :\ntout au plus un faible risque.",
+                 t3="Les trois familles\nde modèles", c3="Sauerland (Kahler Asten), 6 janvier :\ncalculs avec neige par famille.\nDeux sur trois : forte probabilité.",
                  t4="Plus d'une semaine :\nune tendance,\npas une prévision.", c4="Suivez les chances en direct", url="infoneige.be/expert")}[lang]
 def base():
     im = Image.new("RGB", (W, H), bg); lw = 380; l = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
@@ -30,17 +30,17 @@ WH, GR, CY = (242, 244, 247), (160, 170, 180), (80, 210, 235)
 m = Image.open(f"{d}/matrix.png").convert("RGB"); det = Image.open(f"{d}/detail.png").convert("RGB")
 # scène 1
 im, dr = base(); y = ctext(dr, 640, TX["t1"], F(600, 120), WH, 20); y = ctext(dr, y + 60, TX["s1"], F(500, 58), CY); ctext(dr, y + 60, TX["d1"], F(500, 44), GR); im.save("/tmp/reel1.png")
-# scène 2: labelkolom + kolommen do 31 t/m wo 6
-lab = m.crop((0, 0, 320, 665)); cols = m.crop((895, 0, 1885, 665))
+# scène 2: labelkolom + kolommen di 5 t/m ma 11 (tendens)
+lab = m.crop((0, 0, 320, 665)); cols = m.crop((1330, 0, 2310, 665))
 mm = Image.new("RGB", (lab.width + cols.width, 665), m.getpixel((5, 300))); mm.paste(lab, (0, 0)); mm.paste(cols, (lab.width, 0))
 sc = (W - 40) / mm.width; mm = mm.resize((W - 40, int(mm.height * sc)), Image.LANCZOS)
 leg = m.crop((30, 695, 960 if lang == "fr" else 900, 750)); leg = leg.resize((W - 80, int(leg.height * (W - 80) / leg.width)), Image.LANCZOS)
 im, dr = base(); y = ctext(dr, 330, TX["t2"], F(600, 84), WH, 10); im.paste(mm, (20, y + 30)); y += 30 + mm.height + 20
 im.paste(leg, (40, y)); y += leg.height + 50; ctext(dr, y, TX["c2"], F(500, 46), WH, 12); im.save("/tmp/reel2.png")
 # scène 3: eigen balken per familie + verloop uit /expert
-# Laagland België (Ukkel), 3 januari, ECMWF ENS/AIFS ENS/GEFS 27 dec 00 UTC (uit /expert)
+# Sauerland (Kahler Asten), wo 6 januari, ECMWF ENS/AIFS ENS 28 dec 12 UTC, GEFS 28 dec 00 UTC (uit /expert)
 KWS = {"nl": {"g": "grote kans", "r": "redelijke kans", "k": "kleine kans", "z": "zeer kleine kans"}, "fr": {"g": "forte probabilité", "r": "risque réel", "k": "faible risque", "z": "très faible risque"}}[lang]
-FAM = [("ECMWF ENS", (102, 222, 242), 10, 51, True, "k"), ("ECMWF AIFS ENS", (232, 170, 225), 6, 51, True, "k"), ("GEFS (GFS)", (242, 178, 52), 3, 31, False, "z")]
+FAM = [("ECMWF ENS", (102, 222, 242), 34, 50, True, "g"), ("ECMWF AIFS ENS", (232, 170, 225), 27, 51, False, "r"), ("GEFS (GFS)", (242, 178, 52), 20, 31, True, "g")]
 im, dr = base(); y = ctext(dr, 330, TX["t3"], F(600, 84), WH, 10) + 50
 for name, col, k, n, up, kw in FAM:
     dr.text((60, y), name, font=F(600, 46), fill=col)
