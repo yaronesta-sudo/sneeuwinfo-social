@@ -18,6 +18,25 @@ with sync_playwright() as p:
         pg.evaluate('(q)=>{history.pushState({},"","/fr/cartes-meteo"+q); dispatchEvent(new PopStateEvent("popstate"))}', q)
         pg.wait_for_timeout(9000)
     print("titel:", pg.evaluate("()=>document.querySelector('h1')?.innerText"))
+    print("run:", pg.evaluate("()=>{const m=document.body.innerText.match(/(Modelrun|Run du mod)[^\\n]*/); return m?m[0]:''}"))
+    # Neemt de site ?t= niet over, zoek dan op de tijdschuif de stap waarvan ?t= in de URL overeenkomt.
+    def seturl_idx(i):
+        pg.evaluate("""(i)=>{const e=document.querySelector('input[type=range][aria-label]');
+          const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(e,String(i));
+          e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true}));}""", i)
+        pg.wait_for_timeout(700)
+        m = re.search(r"[?&]t=([0-9T-]+)", pg.evaluate("()=>location.href")); return m.group(1) if m else ""
+    if os.environ.get("IDX"):
+        got = seturl_idx(int(os.environ["IDX"])); pg.wait_for_timeout(6000); print("tijdstap:", got, "(index", os.environ["IDX"] + ")")
+    elif f"t={t}" not in pg.evaluate("()=>location.href"):
+        lo, hi = 0, int(pg.evaluate("()=>document.querySelector('input[type=range][aria-label]').max"))
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if seturl_idx(mid) < t: lo = mid + 1
+            else: hi = mid
+        got = seturl_idx(lo); pg.wait_for_timeout(6000)
+        print("tijdstap:", got, "(gevraagd", t + ")")
+        if got != t: print("LET OP: tijdstap wijkt af")
     pg.get_by_role("button", name=re.compile("^" + os.environ.get("REGION", L[0]))).first.click(); pg.wait_for_timeout(6000)
     pg.get_by_role("button", name=re.compile(L[1])).first.click(); pg.wait_for_timeout(3000)
     if places:
