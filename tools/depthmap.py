@@ -38,7 +38,8 @@ with sync_playwright() as p:
         print("tijdstap:", got, "(gevraagd", t + ")")
         if got != t: print("LET OP: tijdstap wijkt af")
     pg.get_by_role("button", name=re.compile("^" + os.environ.get("REGION", L[0]))).first.click(); pg.wait_for_timeout(6000)
-    pg.get_by_role("button", name=re.compile(L[1])).first.click(); pg.wait_for_timeout(3000)
+    if not os.environ.get("NOVALUES"):
+        pg.get_by_role("button", name=re.compile(L[1])).first.click(); pg.wait_for_timeout(3000)
     if places:
         pg.get_by_role("button", name=re.compile(L[2])).first.click(); pg.wait_for_timeout(3000)
     btn = pg.locator("button[aria-label*='PNG']").first
