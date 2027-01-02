@@ -8,8 +8,10 @@ rows = (np.abs(a[:, W//2-150:W//2+150] - bg).sum(2) < 6).mean(1)
 top = next(y for y in range(H) if rows[y] < 0.05)          # einde kop
 bot = next(y for y in range(H-1, 0, -1) if rows[y] < 0.05) + 1  # begin voet
 m = a[top:bot]; nd = (np.abs(m - np.array([31,32,31])).sum(2) < 8).mean(0)
-L = max(x for x in range(0, W//4) if nd[x] > 0.05) + 1
-R = min(x for x in range(3*W//4, W) if nd[x] > 0.05)
+L = max([x for x in range(0, W//4) if nd[x] > 0.05], default=-1) + 1
+R = min([x for x in range(3*W//4, W) if nd[x] > 0.05], default=W)
+if L == 0 and R == W:
+    im.save(out); print('geen lege stroken, ongewijzigd'); sys.exit(0)
 nw = R - L
 print('kop tot', top, 'voet vanaf', bot, 'L', L, 'R', R, 'nieuwe breedte', nw)
 new = Image.new('RGB', (nw, H), tuple(bg))
