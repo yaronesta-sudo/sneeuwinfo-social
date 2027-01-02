@@ -18,3 +18,7 @@ with sync_playwright() as p:
         item.click()
     d.value.save_as(out); print("bewaard", d.value.suggested_filename)
     b.close()
+# Benelux: lege stroken links en rechts (buiten ons bereik) wegsnijden tot de site dat zelf doet
+if region.lower() == "benelux":
+    import subprocess, os
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "crop_benelux.py"), out, out], check=True)
